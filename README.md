@@ -14,7 +14,7 @@ YAAG Studio is a pure static web application (`index.html`) with zero backend de
 ### Local / Offline
 1. Open `index.html` in a current desktop browser (Chrome, Edge, Firefox, or Safari).
 2. Choose the year, language, paper, layout, and styling in the left panel.
-3. Review the live preview. Add optional recurring personal dates with `MM-DD: label` lines.
+3. Review the live preview. Add optional recurring personal dates with `MM-DD: label` lines (full Unicode & emoji support).
 4. The preview always fits the window on its own — including after resizing or rotating. Scroll or use the trackpad to zoom toward the pointer, click-drag the sheet to pan, and double-click to refit. The floating toolbar offers zoom out / percentage / zoom in, **Fit**, and **Reset view**; the stage is keyboard-operable too (arrows to pan, `+` / `-` to zoom, `0` to reset).
 5. Select **Print / PDF**. In the browser print dialog, match the paper size, choose **100% / actual size**, and disable browser headers and footers.
 6. For a large wall print, check the printer's non-printable margins and print a test page first.
