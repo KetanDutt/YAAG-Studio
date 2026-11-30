@@ -99,8 +99,8 @@
     /* App shell: a flex column so the workspace always receives exactly the
        space left under the topbar, even when the topbar wraps to two rows. */
     .app {
-      min-height: 100vh;
-      min-height: 100dvh;
+      height: 100vh;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
     }
@@ -413,18 +413,7 @@
     }
     /* Floating glass preview toolbar — zoom controls that float above the canvas */
     .preview-toolbar {
-      align-self: center;
-      margin: 12px auto 0;
-      display: flex; align-items: center; gap: 10px;
-      padding: 6px 8px 6px 14px;
-      background: var(--glass-floating);
-      -webkit-backdrop-filter: var(--blur-md);
-      backdrop-filter: var(--blur-md);
-      border: 1px solid var(--glass-edge);
-      border-radius: 999px;
-      box-shadow: var(--glass-highlight), var(--shadow-float);
-      z-index: 5;
-      max-width: calc(100% - 24px);
+      display: none;
     }
     .preview-label {
       display: inline-flex; align-items: center; gap: 7px;
@@ -1303,6 +1292,8 @@
   let fitScale = 1;
   let panX = 0;
   let panY = 0;
+  let lastPw = 0;
+  let lastPh = 0;
   let saveTimer;
   let toastTimer;
   let renderTimer;
@@ -1489,7 +1480,7 @@ function monthLength(year,month){return new Date(year,month+1,0).getDate()}
     return new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m, 1)));
   }
 
-function parseEvents(raw,year){const map={},lines=String(raw||'').split(/\r?\n/).filter(line=>line.trim());let invalid=lines.length>50?lines.length-50:0;lines.slice(0,50).forEach(line=>{const m=line.match(/^\s*(\d{1,2})-(\d{1,2})\s*:\s*(.*?)\s*$/);if(!m){invalid++;return}const mo=Number(m[1]),d=Number(m[2]),label=m[3].trim().slice(0,40);if(mo<1||mo>12||d<1||d>monthLength(year,mo-1)||!label){invalid++;return}const key=mo+'-'+d;(map[key]||(map[key]=[])).push(label)});return{map,invalid}}
+function parseEvents(raw,year){const map={},lines=String(raw||'').split(/\r?\n/).filter(line=>line.trim());let invalid=lines.length>50?lines.length-50:0;lines.slice(0,50).forEach(line=>{const m=line.match(/^\s*(\d{1,2})-(\d{1,2})\s*:\s*(.*?)\s*$/);if(!m){invalid++;return}const mo=Number(m[1]),d=Number(m[2]),label=Array.from(m[3].trim()).slice(0,40).join('');if(mo<1||mo>12||d<1||d>monthLength(year,mo-1)||!label){invalid++;return}const key=mo+'-'+d;(map[key]||(map[key]=[])).push(label)});return{map,invalid}}
 function weekNumber(y,m,d,start){const date=new Date(Date.UTC(y,m,d));const rowStart=new Date(date);rowStart.setUTCDate(rowStart.getUTCDate()-((rowStart.getUTCDay()-start+7)%7));const first=new Date(Date.UTC(y,0,1));first.setUTCDate(first.getUTCDate()-((first.getUTCDay()-start+7)%7));return Math.floor((rowStart.getTime()-first.getTime())/604800000)+1}
 
   const emojiRules = [
