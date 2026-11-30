@@ -80,8 +80,57 @@ def static_checks(html: str) -> None:
 
     # Resize should refit rather than re-render the year.
     check(
-        re.search(r"addEventListener\('resize'[\s\S]{0,200}updateFit", html) is not None,
-        "resize refits the sheet instead of re-rendering",
+        re.search(r"addEventListener\('resize',\s*refitSoon\)", html) is not None,
+        "resize is routed through the refit helper",
+    )
+    refit = re.search(r"const refitSoon = \(\) => \{(.*?)\n    \};", html, re.S)
+    check(refit is not None, "refit helper is defined")
+    if refit:
+        body = refit.group(1)
+        check("updateFit()" in body, "refit re-measures the fit")
+        check("clampPan()" in body, "refit re-clamps the pan offset")
+    check(
+        "ResizeObserver" in html,
+        "container resizes (topbar wrap, sidebar toggle) also trigger a refit",
+    )
+
+    # The sheet must always fit the window: the shell is a flex column and the
+    # workspace absorbs the leftover height instead of a hard-coded 100vh offset.
+    check(
+        re.search(r"\.workspace \{[^}]*flex: 1 1 auto", html) is not None,
+        "workspace takes the remaining height via flex",
+    )
+    # Only the workspace rule matters here; the dialog legitimately caps its
+    # own max-height against the viewport.
+    workspace_rule = re.search(r"\n    \.workspace \{(.*?)\n    \}", html, re.S)
+    check(workspace_rule is not None, "workspace rule is present")
+    if workspace_rule:
+        body = workspace_rule.group(1)
+        check(
+            "calc(100vh" not in body,
+            "workspace no longer hard-codes a 100vh height offset",
+        )
+        check("min-height: 0" in body, "workspace can shrink so children fit")
+
+    # Zoom and pan interactions.
+    check("function zoomAt(" in html, "cursor-anchored zoom helper is present")
+    check("function clampPan(" in html, "pan clamping helper is present")
+    check("const MAX_ZOOM" in html, "zoom has an explicit upper bound")
+    wheel = re.search(r"addEventListener\('wheel', e => \{(.*?)\n    \}, \{ passive: false \}\);", html, re.S)
+    check(wheel is not None, "wheel handler is present and non-passive")
+    if wheel:
+        body = wheel.group(1)
+        check("zoomAt(" in body, "wheel zooms through the anchored helper")
+        check("e.clientX" in body, "wheel zoom uses the pointer as the anchor")
+        check("deltaMode" in body, "wheel delta is normalised across devices")
+    check(
+        re.search(r"addEventListener\('pointerdown'[\s\S]{0,400}setPointerCapture", html) is not None,
+        "drag captures the pointer immediately",
+    )
+    check("moved" in html and "Math.hypot" in html, "drag has a movement threshold")
+    check(
+        re.search(r"pointermove[\s\S]{0,800}clampPan\(\)", html) is not None,
+        "dragging clamps the pan offset",
     )
 
     # Icon-only collapse must not strip accessible names from topbar buttons.
@@ -291,6 +340,92 @@ setTimeout(() => {
     const saved = window.localStorage.getItem('yaag-studio-settings');
     assert.ok(saved, 'settings written to storage');
     assert.equal(JSON.parse(saved).year, 2027, 'reset persisted the default year');
+
+    // ---- Zoom and pan interactions -------------------------------------
+    const stageEl = d.getElementById('stage');
+    const pct = () => parseInt(d.getElementById('zoomLevel').textContent, 10);
+    const panOf = () => {
+      const m = /translate\((-?[\d.]+)px,\s*(-?[\d.]+)px\)/.exec(paper.style.transform);
+      return m ? [parseFloat(m[1]), parseFloat(m[2])] : [0, 0];
+    };
+    const wheel = (dy, x, y, opts = {}) => stageEl.dispatchEvent(
+      new window.WheelEvent('wheel', { deltaY: dy, clientX: x, clientY: y, bubbles: true, cancelable: true, ...opts })
+    );
+    const drag = (x0, y0, x1, y1) => {
+      stageEl.dispatchEvent(new window.PointerEvent('pointerdown', { clientX: x0, clientY: y0, button: 0, pointerId: 1, bubbles: true }));
+      stageEl.dispatchEvent(new window.PointerEvent('pointermove', { clientX: x1, clientY: y1, pointerId: 1, bubbles: true }));
+      stageEl.dispatchEvent(new window.PointerEvent('pointerup', { clientX: x1, clientY: y1, pointerId: 1, bubbles: true }));
+    };
+
+    d.getElementById('zoomFitBtn').click();
+    const baseFit = pct();
+    const fitPan = panOf();
+    assert.deepEqual(fitPan, [0, 0], 'fit starts centred');
+
+    // Wheel up zooms in; wheel down returns exactly to the fit.
+    wheel(-120, 600, 380);
+    assert.ok(pct() > baseFit, 'wheel up zooms in');
+    wheel(120, 600, 380);
+    assert.equal(pct(), baseFit, 'wheel down returns to fit');
+
+    // The sheet is never smaller than the window: zoom out stops at fit.
+    for (let i = 0; i < 10; i++) wheel(200, 600, 380);
+    assert.equal(pct(), baseFit, 'zoom out never goes below fit');
+
+    // Wheel zoom is anchored on the pointer: opposite corners pan opposite ways.
+    wheel(-120, 100, 100);
+    const topLeft = panOf();
+    for (let i = 0; i < 4; i++) wheel(200, 600, 380);
+    wheel(-120, 1100, 700);
+    const bottomRight = panOf();
+    assert.ok(
+      (topLeft[0] < 0) !== (bottomRight[0] < 0) || (topLeft[1] < 0) !== (bottomRight[1] < 0),
+      'wheel zoom is anchored on the cursor'
+    );
+
+    // deltaMode is normalised (Firefox reports lines, some devices pages).
+    for (let i = 0; i < 4; i++) wheel(200, 600, 380);
+    const beforeLine = pct();
+    wheel(-3, 600, 380, { deltaMode: 1 });
+    assert.ok(pct() > beforeLine && pct() - beforeLine < 40, 'line-mode wheel delta is normalised');
+
+    // Drag pans by exactly the pointer delta.
+    for (let i = 0; i < 4; i++) wheel(200, 600, 380);
+    wheel(-360, 600, 380);
+    const panBefore = panOf();
+    drag(600, 380, 700, 430);
+    const panAfter = panOf();
+    assert.ok(Math.abs(panAfter[0] - panBefore[0] - 100) < 2, 'drag follows the pointer horizontally');
+    assert.ok(Math.abs(panAfter[1] - panBefore[1] - 50) < 2, 'drag follows the pointer vertically');
+
+    // Panning is clamped so the sheet's edges stay reachable.
+    drag(600, 380, 20000, 20000);
+    const clamped = panOf();
+    const scaleNow = parseFloat(/scale\(([\d.]+)\)/.exec(paper.style.transform)[1]);
+    const halfX = Math.max(0, (594 * 3.7795275591 * scaleNow - 1200) / 2);
+    const halfY = Math.max(0, (420 * 3.7795275591 * scaleNow - 760) / 2);
+    assert.ok(Math.abs(clamped[0]) <= halfX + 1, 'pan is clamped horizontally');
+    assert.ok(Math.abs(clamped[1]) <= halfY + 1, 'pan is clamped vertically');
+
+    // Double-click and Reset view both return to a fitted, centred sheet.
+    stageEl.dispatchEvent(new window.MouseEvent('dblclick', { bubbles: true }));
+    assert.equal(pct(), baseFit, 'double-click refits');
+    assert.deepEqual(panOf(), [0, 0], 'double-click recentres');
+
+    // Proportional button zoom.
+    const b0 = pct();
+    d.getElementById('zoomInBtn').click();
+    const b1 = pct();
+    d.getElementById('zoomInBtn').click();
+    const b2 = pct();
+    assert.ok(b2 - b1 >= b1 - b0 - 1, 'zoom-in steps scale proportionally');
+    d.getElementById('zoomFitBtn').click();
+
+    // Deep zoom clamps at MAX_ZOOM (5x the fit).
+    for (let i = 0; i < 40; i++) d.getElementById('zoomInBtn').click();
+    assert.ok(pct() <= Math.round(baseFit * 5) + 2, 'zoom clamps at MAX_ZOOM');
+    d.getElementById('zoomResetBtn').click();
+    assert.equal(pct(), baseFit, 'Reset view returns to fit');
 
     // Dark mode: the toggle must round-trip and repaint the body class.
     const darkBtn = d.getElementById('darkModeBtn');

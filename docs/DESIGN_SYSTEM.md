@@ -100,7 +100,15 @@ Animate `transform`, `opacity`, and `box-shadow` only. Micro-interactions 140–
 - **Inputs:** 40px minimum height, near-opaque fill, focus = brand border plus soft ring. Errors use the error token with an inline message, never colour alone.
 - **Radio cards:** used for layout, orientation, and flow because the choice is visual; 2-column grid with SVG thumbnails that inherit the brand colour when checked.
 - **Collapsible sections:** chevron rotates 90°, `aria-expanded` mirrors state, body is removed from layout (not merely faded) so the panel height is honest.
-- **Zoom toolbar:** pill-shaped floating glass, icon buttons plus a tabular percentage, `Fit` re-measures the stage, `Reset view` clears pan and zoom.
+- **Zoom toolbar:** pill-shaped floating glass, icon buttons plus a tabular percentage. `Fit` re-measures the stage and re-centres; `Reset view` clears the pan offset. Clicking the percentage also refits.
+- **Preview interaction contract:**
+  - The sheet is **always fitted to the window** on load, resize, orientation change, and any container resize (topbar wrapping to two rows, sidebar toggling, a scrollbar appearing). It is never clipped and never overflows the stage at rest.
+  - **Wheel / trackpad scroll zooms toward the pointer**, so the point under the cursor stays put. `deltaMode` is normalised, so line- and page-based deltas (Firefox, some devices) behave like pixel deltas.
+  - **Click-drag pans** (grabbing cursor) from anywhere on the sheet, with a 3px threshold so a click is not a drag. Pointer capture keeps the gesture alive even when the pointer leaves the stage.
+  - **Panning is clamped** so the sheet's edges can never be dragged out of reach; a zoomed-in sheet can always be brought back to centre.
+  - Zoom is bounded from `1×` the fit scale (the whole sheet) to `5×`. There is deliberately no zoom-out below fit, because the sheet cannot be smaller than the window.
+  - **Double-click refits and re-centres.** Keyboard: arrows pan (`Shift` = larger step), `+` / `-` zoom, `0` resets.
+  - Zoom steps are multiplicative (×1.2), so the control feels linear at every depth rather than crawling when zoomed in.
 - **Toasts:** floating glass card, icon + text, auto-dismiss after 3.2s, error state signalled by icon, wording, and colour.
 - **Dialog:** backdrop blur, 320ms rise-and-settle entry, Escape and backdrop-click dismissal, focus moved into the dialog on open and restored to the trigger on close.
 

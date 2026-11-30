@@ -35,14 +35,38 @@
 - `matrix` — the annual wall matrix (12 rows × 31 date columns).
 - `agenda` — the same 12 × 31 grid structure as the matrix, styled as open ruled agenda cells with letter-spaced month labels. It shares the matrix renderer but its own CSS branch; keep the two in sync.
 
+## App shell and height chain
+
+`.app` is a flex column (`min-height: 100dvh`), so the topbar takes whatever height it needs and `.workspace` absorbs exactly the remainder via `flex: 1 1 auto; min-height: 0`. This replaced a hard-coded `height: calc(100vh - 84px)`, which silently cut the bottom off the preview whenever the topbar wrapped to a second row at narrow or zoomed viewports. Stretching the type scale or adding a topbar action can no longer break the fit.
+
+Mobile (≤760px) restores normal document flow: the workspace stops flexing and the page scrolls, with the sheet scaled as a whole rather than re-flowed.
+
 ## Preview transform and fitting
 
 The sheet is always laid out at its true physical size in millimetres (`--page-w` / `--page-h`). Screen fitting is purely visual: `fitScale` is computed from the stage's client size, and the sheet is transformed with `translate(panX, panY) scale(fitScale * zoom)`. Consequences:
 
-- A window resize only needs `updateFit()`, not a full re-render.
+- A window resize only needs `updateFit()`, not a full re-render. A `ResizeObserver` on the stage covers container-driven changes too (topbar wrap, sidebar toggle, scrollbar).
 - The percentage readout is `fitScale * zoom`, so 100% of the fit is the natural "see the whole page" state.
 - The printed output strips the transform entirely, so screen and paper cannot drift apart.
 - PNG export derives its pixel dimensions from the millimetre page size, not the transformed bounding box, so exports stay sharp at any zoom.
+
+### Zoom and pan maths
+
+`zoom` is a multiplier over `fitScale`, so `1` always means "the whole sheet fits". `zoomAt(next, focalX, focalY)` converts the pointer into stage-centred coordinates and scales the existing pan offset by the same ratio, which is what keeps the point under the cursor fixed:
+
+```text
+ratio = next / zoom
+panX  = cx - (cx - panX) * ratio      // cx = pointer x relative to stage centre
+```
+
+`clampPan()` then limits the offset to the overhang of the zoomed sheet:
+
+```text
+halfX = max(0, (pageW * mm2px * fitScale * zoom - stageW) / 2)
+panX  = clamp(panX, -halfX, halfX)
+```
+
+Because the clamp depends on the rendered size, it is re-applied after every zoom, drag, and refit. Zoom is bounded to `[1, 5]`× the fit scale.
 
 ## Performance notes
 

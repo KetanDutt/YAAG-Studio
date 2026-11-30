@@ -23,7 +23,13 @@ Run `python3 scripts/check_project.py` from the project root. If Node.js is inst
 - [ ] Select Yearly agenda; confirm month labels are shown once per row and cells are open/ruled rather than the wall-matrix grid.
 - [ ] Collapse and expand each sidebar section; confirm `aria-expanded` flips and the chevron rotates.
 - [ ] Type rapidly in the events box and drag a range slider; confirm the preview updates without console errors and without a full render per keystroke.
-- [ ] Use the zoom toolbar: zoom out/in, **Fit**, and **Reset view**; confirm the percentage readout and that Fit restores the whole-page view after a window resize.
+- [ ] Confirm the sheet fits on first paint at every window size, including narrow laptops, browser-zoomed layouts (110–150%), and after the topbar wraps to two rows. Nothing should be clipped at the bottom.
+- [ ] Use the zoom toolbar: zoom in/out, **Fit**, and **Reset view**; confirm the percentage readout and that Fit restores the whole-page view after a window resize.
+- [ ] Scroll-wheel zoom: the point under the cursor stays under the cursor. Verify in both Chrome and Firefox (line-based wheel deltas).
+- [ ] Trackpad pinch/scroll zooms smoothly and never jumps more than ~10% per notch.
+- [ ] Click-drag the sheet to pan when zoomed in; the cursor shows a grab/grabbing state and a plain click does not shift the view.
+- [ ] Pan far in one direction, then zoom out — the sheet must remain reachable and re-centre rather than drifting off-screen.
+- [ ] Resize the window and rotate a phone/tablet while zoomed; the sheet refits and stays centred.
 - [ ] Drag the preview to pan on mouse, touch, and pen; confirm the drag ends cleanly outside the stage.
 - [ ] Focus the preview stage and use arrows to pan, `+`/`-` to zoom, `0` to reset.
 - [ ] Trigger a success toast and an error toast; confirm the icon, wording, and colour all agree.

@@ -40,7 +40,8 @@ Let people create a one-page, wall-oriented year overview with visible dates, we
 - Theme, typography, paper tone, margin, line weight, writing-space and header/footer customization.
 - Optional recurring `MM-DD: label` events, max 50 valid dates, 3,000 characters, 40 characters per label, up to 3 printed labels per date.
 - Local browser settings persistence and portable JSON import/export.
-- Live page preview at true physical size, fitted to the workspace: zoom in/out, Fit, and Reset view, with drag-to-pan (mouse, touch, pen) and keyboard equivalents.
+- Live page preview at true physical size that **always fits the window** — re-fitting on window resize, orientation change, and any change to the available area.
+- Scroll wheel or trackpad zooms toward the pointer; click-drag pans (mouse, touch, pen); double-click refits and re-centres. Plus a toolbar with zoom in/out, Fit, Reset view, and keyboard equivalents (arrows pan, `+`/`-` zoom, `0` reset).
 - Print-only stylesheet and dynamic `@page` dimensions; the on-screen sheet uses the same page box as print so the two cannot drift.
 - Manual dark mode for builder chrome; printable surface remains light and print-oriented.
 

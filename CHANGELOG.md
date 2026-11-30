@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.2.2 — 2026-11-30
+
+Preview fitting and navigation.
+
+### Fixed
+- **The sheet could be clipped at the bottom.** The workspace height was hard-coded to `calc(100vh - 84px)`; when the topbar wrapped to a second row (narrow windows, browser zoom, extra actions) the preview silently overflowed. The app is now a flex column, so the workspace always receives exactly the height left under the topbar.
+- Fit was only recalculated on `window.resize`. It now also re-fits on orientation change and whenever the stage itself changes size (`ResizeObserver`), covering topbar wrapping, sidebar sections collapsing, and scrollbars appearing.
+- Panning could push the sheet completely out of view. The pan offset is now clamped to the sheet's overhang, so a zoomed sheet is always reachable.
+
+### Changed
+- **Wheel / trackpad scroll now zooms toward the pointer** instead of a fixed step at the centre, and the delta is normalised across `deltaMode` values so Firefox and trackpads behave like pixel deltas.
+- **Click-drag pans** with a 3px threshold and immediate pointer capture, so a click is never mistaken for a drag and a fast drag that leaves the stage keeps panning.
+- Zoom steps are multiplicative (×1.2) rather than additive, so the control feels consistent at every depth.
+- Zoom is bounded to `1×`–`5×` of the fit scale. The old floor of 65% of the fit scale is gone; there is no reason to shrink the sheet smaller than the window.
+- Double-click, the `Fit` button, and clicking the percentage readout all refit and re-centre; `Reset view` and `0` clear the pan offset.
+
 ## 1.2.1 — 2026-11-30
 
 Palette change only. No layout, behaviour, layout maths, or print output changed.

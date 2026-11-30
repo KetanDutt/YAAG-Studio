@@ -96,7 +96,14 @@
     button, input, select, textarea { font: inherit; }
     button { cursor: pointer; }
 
-    .app { min-height: 100vh; }
+    /* App shell: a flex column so the workspace always receives exactly the
+       space left under the topbar, even when the topbar wraps to two rows. */
+    .app {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
 
     /* Primary Glass Topbar — a floating spatial layer above the canvas */
     .topbar {
@@ -212,7 +219,8 @@
       grid-template-columns: 356px minmax(0, 1fr);
       gap: 12px;
       padding: 12px;
-      height: calc(100vh - 84px);
+      flex: 1 1 auto;
+      min-height: 0;
       overflow: hidden;
     }
 
@@ -819,7 +827,7 @@
     @media (max-width: 760px) {
       .topbar { margin: 10px 10px 0; top: 10px; padding: 10px 12px; flex-wrap: wrap; gap: 8px; border-radius: 16px; }
       .top-actions { width: 100%; justify-content: flex-start; flex-wrap: wrap; gap: 6px; }
-      .workspace { display: flex; flex-direction: column; height: auto; overflow: visible; padding: 10px; gap: 10px; }
+      .workspace { display: flex; flex-direction: column; flex: none; height: auto; overflow: visible; padding: 10px; gap: 10px; }
       .sidebar { max-height: none; overflow: visible; border-radius: 16px; padding: 18px 16px 24px; }
       .preview-area { min-height: 680px; border-radius: 16px; }
       .preview-toolbar { margin: 10px auto 0; padding: 5px 6px 5px 12px; gap: 8px; }
@@ -1323,11 +1331,30 @@
     toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
   }
 
+  // Zoom bounds are expressed relative to the fit scale: 1 = the whole sheet
+  // visible ("Fit"), MAX_ZOOM = the deepest zoom-in. Zooming out below the fit
+  // scale is not offered, because the sheet can never be larger than the window
+  // unless the user asks for it.
+  const MAX_ZOOM = 5;
+
   function applyTransform() {
     paper.style.transform = `translate(${panX}px, ${panY}px) scale(${fitScale * zoom})`;
     paper.style.transformOrigin = 'center center';
     const label = $('zoomLevel');
     if (label) label.textContent = Math.round(fitScale * zoom * 100) + '%';
+  }
+
+  // Keep zoomed content reachable: the pan offset is clamped so the sheet's
+  // edges can never be dragged away from the middle of the stage.
+  function clampPan() {
+    const st = $('stage');
+    if (!st || !lastPw || !lastPh) return;
+    const mm2px = 3.7795275591;
+    const scale = fitScale * zoom;
+    const halfX = Math.max(0, (lastPw * mm2px * scale - st.clientWidth) / 2);
+    const halfY = Math.max(0, (lastPh * mm2px * scale - st.clientHeight) / 2);
+    panX = Math.min(halfX, Math.max(-halfX, panX));
+    panY = Math.min(halfY, Math.max(-halfY, panY));
   }
 
   function updateFit() {
@@ -1938,15 +1965,52 @@ function weekNumber(y,m,d,start){const date=new Date(Date.UTC(y,m,d));const rowS
 
     $('resetBtn').addEventListener('click', defaultsReset);
 
-    function setZoom(next) {
-      zoom = Math.max(0.65, Math.min(2.2, next));
+    function resetView() {
+      zoom = 1;
+      panX = 0;
+      panY = 0;
       applyTransform();
     }
-    $('zoomInBtn').addEventListener('click', () => setZoom(zoom + 0.15));
-    $('zoomOutBtn').addEventListener('click', () => setZoom(zoom - 0.15));
-    $('zoomLevel').addEventListener('click', () => { zoom = 1; panX = 0; panY = 0; updateFit(); });
-    $('zoomFitBtn').addEventListener('click', () => { zoom = 1; panX = 0; panY = 0; updateFit(); });
-    $('zoomResetBtn').addEventListener('click', () => { zoom = 1; panX = 0; panY = 0; applyTransform(); });
+
+    function fitView() {
+      zoom = 1;
+      panX = 0;
+      panY = 0;
+      updateFit();
+    }
+
+    // Zoom around a focal point (viewport coordinates). The content under the
+    // pointer stays under the pointer, which is what makes wheel zoom feel right.
+    function zoomAt(nextZoom, focalX, focalY) {
+      const clamped = Math.max(1, Math.min(MAX_ZOOM, nextZoom));
+      if (clamped === zoom) return;
+      const st = $('stage');
+      if (!st || focalX === undefined) {
+        zoom = clamped;
+        clampPan();
+        applyTransform();
+        return;
+      }
+      const rect = st.getBoundingClientRect();
+      const cx = focalX - rect.left - rect.width / 2;
+      const cy = focalY - rect.top - rect.height / 2;
+      const ratio = clamped / zoom;
+      panX = cx - (cx - panX) * ratio;
+      panY = cy - (cy - panY) * ratio;
+      zoom = clamped;
+      clampPan();
+      applyTransform();
+    }
+
+    function setZoom(next) {
+      zoomAt(next);
+    }
+
+    $('zoomInBtn').addEventListener('click', () => setZoom(zoom * 1.2));
+    $('zoomOutBtn').addEventListener('click', () => setZoom(zoom / 1.2));
+    $('zoomLevel').addEventListener('click', fitView);
+    $('zoomFitBtn').addEventListener('click', fitView);
+    $('zoomResetBtn').addEventListener('click', resetView);
 
     $('darkModeBtn').addEventListener('click', () => {
       state.darkMode = !state.darkMode;
@@ -2117,56 +2181,83 @@ function weekNumber(y,m,d,start){const date=new Date(Date.UTC(y,m,d));const rowS
     });
 
     const stage = $('stage');
-    let dragging = false, startX = 0, startY = 0;
+    let dragging = false, moved = false, startX = 0, startY = 0, downX = 0, downY = 0;
+    // Mouse wheel / trackpad scroll zooms toward the pointer. deltaMode is
+    // normalised because Firefox reports lines and some devices report pages.
     stage.addEventListener('wheel', e => {
       e.preventDefault();
-      const delta = e.deltaY < 0 ? 0.08 : -0.08;
-      setZoom(zoom + delta);
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
+      const delta = e.deltaY * unit;
+      if (!delta) return;
+      const step = Math.exp(-delta * 0.0016);
+      zoomAt(zoom * step, e.clientX, e.clientY);
     }, { passive: false });
     stage.addEventListener('pointerdown', e => {
       if (e.button !== 0 && e.pointerType === 'mouse') return;
       dragging = true;
+      moved = false;
+      downX = e.clientX;
+      downY = e.clientY;
       startX = e.clientX - panX;
       startY = e.clientY - panY;
-      stage.classList.add('is-dragging');
+      // Capture immediately so a fast drag that leaves the stage keeps panning.
       stage.setPointerCapture?.(e.pointerId);
     });
     stage.addEventListener('pointermove', e => {
       if (!dragging) return;
       panX = e.clientX - startX;
       panY = e.clientY - startY;
+      if (!moved && Math.hypot(e.clientX - downX, e.clientY - downY) > 3) {
+        moved = true;
+        stage.classList.add('is-dragging');
+      }
+      if (!moved) return;
+      clampPan();
       applyTransform();
     });
     const endDrag = () => {
       if (!dragging) return;
       dragging = false;
+      moved = false;
       stage.classList.remove('is-dragging');
     };
     stage.addEventListener('pointerup', endDrag);
     stage.addEventListener('pointercancel', endDrag);
-    stage.addEventListener('dblclick', () => {
-      zoom = 1;
-      panX = 0;
-      panY = 0;
-      applyTransform();
-    });
+    stage.addEventListener('dblclick', fitView);
     stage.addEventListener('keydown', e => {
       const step = e.shiftKey ? 48 : 24;
       if (e.key === 'ArrowLeft') { panX += step; e.preventDefault(); }
       else if (e.key === 'ArrowRight') { panX -= step; e.preventDefault(); }
       else if (e.key === 'ArrowUp') { panY += step; e.preventDefault(); }
       else if (e.key === 'ArrowDown') { panY -= step; e.preventDefault(); }
-      else if (e.key === '+' || e.key === '=') { setZoom(zoom + 0.15); e.preventDefault(); }
-      else if (e.key === '-' || e.key === '_') { setZoom(zoom - 0.15); e.preventDefault(); }
-      else if (e.key === '0') { zoom = 1; panX = 0; panY = 0; e.preventDefault(); }
+      else if (e.key === '+' || e.key === '=') { setZoom(zoom * 1.2); e.preventDefault(); }
+      else if (e.key === '-' || e.key === '_') { setZoom(zoom / 1.2); e.preventDefault(); }
+      else if (e.key === '0') { resetView(); e.preventDefault(); return; }
       else return;
+      clampPan();
       applyTransform();
     });
+    // The sheet must always fit the window: refit on resize, and also when the
+    // stage changes size for other reasons (topbar wrapping, sidebar toggling,
+    // a scrollbar appearing, mobile browser chrome collapsing).
     let resizeTimer;
-    window.addEventListener('resize', () => {
+    const refitSoon = () => {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(updateFit, 120);
-    });
+      resizeTimer = setTimeout(() => {
+        updateFit();
+        clampPan();
+        applyTransform();
+      }, 100);
+    };
+    window.addEventListener('resize', refitSoon);
+    window.addEventListener('orientationchange', refitSoon);
+    if (typeof ResizeObserver === 'function' && $('stage')) {
+      let first = true;
+      new ResizeObserver(() => {
+        if (first) { first = false; return; }
+        refitSoon();
+      }).observe($('stage'));
+    }
 
     window.addEventListener('beforeprint', () => { paper.style.transform = 'none'; });
     window.addEventListener('afterprint', () => render());
