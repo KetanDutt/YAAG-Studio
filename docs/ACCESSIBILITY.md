@@ -6,8 +6,13 @@
 - Visible `:focus-visible` treatment and keyboard-operable native controls/radio cards.
 - Palette swatches include labels and pressed state. Weekend status is conveyed by weekday text, not color alone.
 - Matrix date cells expose a localized full-date accessible name; invalid trailing cells are hidden from assistive tech.
-- Event-format guidance and validation feedback use a live region.
+- Event-format guidance, holiday-pack context, and validation feedback use live regions.
+- The preview stage is a focusable `region` with a name and a description of the available gestures, and supports keyboard panning (arrows, `Shift` for a larger step) and zoom (`+`, `-`, `0`).
+- Collapsible sections expose `aria-expanded` plus a state-aware accessible label; the zoom toolbar has `role="toolbar"` and labelled controls.
+- The Google Calendar dialog uses `role="dialog"` + `aria-modal`, moves focus inside on open, closes on Escape or backdrop click, and restores focus to the button that opened it.
+- Status is never conveyed by colour alone: toasts pair colour with an icon and wording, and event errors pair colour with text.
 - System-font stacks, responsive controls, adjustable date size, and grid line-weight options.
+- Reduced-motion preference suppresses non-essential transitions, animations, and smooth scrolling.
 
 ## Important caveats
 

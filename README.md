@@ -15,8 +15,9 @@ YAAG Studio is a pure static web application (`index.html`) with zero backend de
 1. Open `index.html` in a current desktop browser (Chrome, Edge, Firefox, or Safari).
 2. Choose the year, language, paper, layout, and styling in the left panel.
 3. Review the live preview. Add optional recurring personal dates with `MM-DD: label` lines.
-4. Select **Print / PDF**. In the browser print dialog, match the paper size, choose **100% / actual size**, and disable browser headers and footers.
-5. For a large wall print, check the printer's non-printable margins and print a test page first.
+4. The preview always fits the window on its own — including after resizing or rotating. Scroll or use the trackpad to zoom toward the pointer, click-drag the sheet to pan, and double-click to refit. The floating toolbar offers zoom out / percentage / zoom in, **Fit**, and **Reset view**; the stage is keyboard-operable too (arrows to pan, `+` / `-` to zoom, `0` to reset).
+5. Select **Print / PDF**. In the browser print dialog, match the paper size, choose **100% / actual size**, and disable browser headers and footers.
+6. For a large wall print, check the printer's non-printable margins and print a test page first.
 
 For easier sharing, the print preview also works when the single HTML file is opened directly from disk. Some browser security settings restrict local-storage or downloads for `file://` pages; if that happens, run `python3 -m http.server 8000` from this directory and open `http://localhost:8000`, or use **Export setup** as a fallback.
 
@@ -31,13 +32,13 @@ For easier sharing, the print preview also works when the single HTML file is op
 
 ## Design direction
 
-YAAG Studio is styled as a quiet print studio with a restrained Liquid Glass material system: warm neutral work surface, ink-like type, botanical green accents, and a calendar-grid brand mark. Translucent blur and soft edge highlights are applied to the topbar, sidebar, floating preview toolbar, and toast notifications, while the paper preview and date cells stay opaque and print-faithful. The builder supports dark mode, live zoom percentage readout, compact responsive controls, visible keyboard focus, and reduced-motion preferences. See `docs/UI_AUDIT.md`, `docs/DESIGN_SYSTEM.md`, and `docs/UNSLOP_ADAPTATION.md` for the audit, tokens, and attribution.
+YAAG Studio is styled as a quiet print studio with a restrained Liquid Glass material system: cool grey work surface, slate ink type, a single steel-blue accent, and a calendar-grid brand mark. Translucent blur and soft edge highlights are applied to the topbar, sidebar, floating preview toolbar, and toast notifications, while the paper preview and date cells stay opaque and print-faithful. Builder sections collapse so the panel can be narrowed to one task, dialogs rise into place, and toasts appear as small floating glass cards. The builder supports dark mode, a live zoom readout, compact responsive controls, visible keyboard focus, and reduced-motion preferences. See `docs/UI_AUDIT.md`, `docs/DESIGN_SYSTEM.md`, and `docs/UNSLOP_ADAPTATION.md` for the audit, tokens, and attribution.
 
 ## Customization
 
 Calendar year (1900–2100), language, week start, paper size (`A0`, `A1`, `A2`, `A3`, `A4`, `B1`, `B2`, `ArchE`, `ArchD`, `Tabloid`, `Legal`, `Letter`), orientation, month style, typeface, palette and custom accent, paper tone, page margins, grid weight, date-number size, title/kicker/subtitle/footer, weekend tint, week numbers, neighboring dates, notes line, country holiday & festival packs (India 2027, US, GB, CA, AU), quick-add custom events, Google Calendar OAuth sync, and **Download PNG** / **Print / PDF** export. System `prefers-color-scheme` dark/light mode is detected automatically.
 
-Settings auto-save in the current browser. **Export setup** and **Import** create portable JSON settings files. Import files are limited to 100 KB. Event annotations are limited to 3,000 characters and 50 valid dates; only the first three labels for a given day are shown.
+Settings auto-save in the current browser, including after **Reset to defaults**. The settings panel splits into four collapsible sections (calendar basics, layout & content, colour & print finish, personal dates). **Export setup** and **Import** create portable JSON settings files. Import files are limited to 100 KB. Event annotations are limited to 3,000 characters and 50 valid dates; only the first three labels for a given day are shown.
 
 ## Project map
 
@@ -47,7 +48,7 @@ YAAG_Studio/
 ├── README.md                      # This guide
 ├── VERSION                        # Current release identifier
 ├── CHANGELOG.md                   # Release notes
-├── examples_2027_A2_printable.pdf # Earlier A2 printable from the first project iteration
+├── .gitignore                     # Keeps bytecode, venvs, and editor noise out of git
 ├── docs/
 │   ├── PRODUCT_SPEC.md
 │   ├── ARCHITECTURE.md
@@ -61,8 +62,11 @@ YAAG_Studio/
 │   ├── UNSLOP_ADAPTATION.md       # CC BY 4.0 attribution and adaptation note
 │   ├── design-skills/             # Curated, original design-principle summaries
 │   └── reference/                 # User-provided visual reference for the matrix layout
-├── scripts/check_project.py       # Dependency-free static checks (+ Node syntax check if present)
-└── tests/                          # Test notes and manual scenarios
+├── scripts/check_project.py        # Dependency-free static checks + both test suites
+└── tests/
+    ├── test_calendar_core.py       # Pure date, event, and contrast helpers (Node)
+    ├── test_render_paths.py        # Render-path/state invariants (+ optional jsdom boot)
+    └── README.md                   # How to run each layer
 ```
 
 ## Quality checks
@@ -73,7 +77,12 @@ Run from this directory:
 python3 scripts/check_project.py
 ```
 
-The checker validates HTML parsing, duplicate IDs, required controls/features, external runtime dependencies, DOM ID references, and JavaScript syntax when Node.js is available. See `docs/QA_CHECKLIST.md` for browser and print checks that static analysis cannot replace.
+The checker validates HTML parsing, duplicate IDs, required controls and features, absence of external runtime dependencies, DOM ID reference integrity, and JavaScript syntax when Node.js is available. It then runs two suites:
+
+- `tests/test_calendar_core.py` — leap years, week numbering, event parsing, and accent contrast.
+- `tests/test_render_paths.py` — the layout-key, debounce, reset-persistence, mobile page-box, and panning invariants, plus an optional jsdom boot that walks all eight layouts and asserts on the resulting DOM.
+
+The jsdom layer is skipped automatically when jsdom is not installed; it is never a project dependency. See `tests/README.md` for how to enable it and `docs/QA_CHECKLIST.md` for the browser and print checks that static analysis cannot replace.
 
 ## Privacy and limitations
 

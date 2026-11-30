@@ -1,0 +1,21 @@
+# Python bytecode / caches produced by running the test + check scripts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local virtualenvs (the app itself needs no dependencies)
+.venv/
+venv/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Playwright / visual QA leftovers
+.playwright-cli/
+test-results/

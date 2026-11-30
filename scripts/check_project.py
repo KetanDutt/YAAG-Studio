@@ -98,12 +98,19 @@ def main() -> None:
         fail("calendar core tests failed:\\n" + core_test.stdout + core_test.stderr)
     print(core_test.stdout.strip() or "PASS  calendar core tests")
 
+    render_test = subprocess.run([sys.executable, str(ROOT / "tests" / "test_render_paths.py"), "--quiet"], text=True, capture_output=True)
+    if render_test.returncode:
+        fail("render path tests failed:\\n" + render_test.stdout + render_test.stderr)
+    render_lines = [line for line in render_test.stdout.strip().splitlines() if line.strip()]
+    print("\n".join(render_lines) if render_lines else "PASS  render path checks")
+
     required_docs = [
         "README.md", "VERSION", "CHANGELOG.md", "docs/PRODUCT_SPEC.md",
         "docs/ARCHITECTURE.md", "docs/QA_CHECKLIST.md", "docs/ACCESSIBILITY.md",
         "docs/PRIVACY_SECURITY.md", "docs/KNOWN_LIMITATIONS.md", "docs/RELEASE.md",
         "docs/UI_AUDIT.md", "docs/DESIGN_SYSTEM.md", "docs/UNSLOP_ADAPTATION.md",
         "docs/design-skills/README.md", "tests/README.md", "tests/test_calendar_core.py",
+        "tests/test_render_paths.py", ".gitignore",
     ]
     absent = [path for path in required_docs if not (ROOT / path).is_file()]
     if absent:
