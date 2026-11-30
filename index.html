@@ -13,7 +13,7 @@
     :root {
       /* Core ink & surface palette (Print Studio — Light) */
       --ui-ink: #1c2420;
-      --ui-muted: #5f6b64;
+      --ui-muted: #59645d;
       --ui-line: rgba(28, 36, 32, 0.09);
       --ui-paper: #f3f1ec;
       --ui-stage: #e9e6de;
@@ -21,7 +21,7 @@
       --brand: #2f5d46;
       --brand-dark: #26493a;
       --focus: #2f5d46;
-      --ui-success: #2e7d4f;
+      --ui-success: #2b7449;
       --ui-warning: #8a6428;
       --ui-error: #a13638;
       --ui-info: #2f5d46;
@@ -454,7 +454,6 @@
 
     /* Printable Paper Surface (stays opaque & print-faithful) */
     .paper {
-      --paper-ratio: 1.414;
       --page-pad: 12mm;
       --month-gap: 3mm;
       --accent: #436b5a;
@@ -483,7 +482,7 @@
       overflow: hidden;
       font-family: Arial, Helvetica, sans-serif;
       position: relative;
-      transition: width var(--dur-med) var(--ease-standard), aspect-ratio var(--dur-med) var(--ease-standard);
+      transition: box-shadow var(--dur-med) var(--ease-standard);
     }
 
     .paper[data-look="editorial"] .month { border-color: transparent; border-radius: 0; border-top: 1px solid var(--line); background: transparent; }
@@ -837,6 +836,8 @@
       }
       .topbar .btn { padding: 8px 10px; }
       .topbar .btn .btn-label { display: inline; }
+      .btn { min-height: 38px; }
+      .btn:active { transform: scale(0.98); }
       .toast { left: 16px; right: 16px; bottom: 16px; }
     }
     @media (max-width: 420px) {
@@ -915,24 +916,24 @@
         </span>
         <span class="btn-label" id="darkModeLabel">Dark mode</span>
       </button>
-      <button class="btn" id="gcalSyncBtn" type="button" title="Import birthdays &amp; events from Google Calendar">
+      <button class="btn" id="gcalSyncBtn" type="button" aria-label="Google Calendar" title="Import birthdays &amp; events from Google Calendar">
         <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
         <span class="btn-label">Google Calendar</span>
       </button>
-      <button class="btn" id="exportSettings" type="button">
+      <button class="btn" id="exportSettings" type="button" aria-label="Export setup">
         <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 17v3h14v-3"/></svg></span>
         <span class="btn-label">Export setup</span>
       </button>
-      <button class="btn" id="importTrigger" type="button">
+      <button class="btn" id="importTrigger" type="button" aria-label="Import setup">
         <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M5 17v3h14v-3"/></svg></span>
         <span class="btn-label">Import</span>
       </button>
       <input id="importFile" type="file" accept="application/json,.json" hidden>
-      <button class="btn" id="downloadImgBtn" type="button">
+      <button class="btn" id="downloadImgBtn" type="button" aria-label="Download PNG">
         <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L5 20"/></svg></span>
         <span class="btn-label">Download PNG</span>
       </button>
-      <button class="btn primary" id="printBtn" type="button">
+      <button class="btn primary" id="printBtn" type="button" aria-label="Print or save as PDF">
         <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7zM17 11.5h.01"/></svg></span>
         <span class="btn-label">Print / PDF</span>
       </button>
@@ -1562,7 +1563,6 @@ function weekNumber(y,m,d,start){const date=new Date(Date.UTC(y,m,d));const rowS
 
     paper.style.setProperty('--page-w', pw + 'mm');
     paper.style.setProperty('--page-h', ph + 'mm');
-    paper.style.setProperty('--paper-ratio', pw / ph);
     const sc = paperScales[state.paperSize] || { page: 1, event: 1 };
     paper.style.setProperty('--page-scale', String(sc.page));
     paper.style.setProperty('--event-scale', String(sc.event));
@@ -1866,6 +1866,10 @@ function weekNumber(y,m,d,start){const date=new Date(Date.UTC(y,m,d));const rowS
       window.close();
       return;
     }
+    // Synchronous hook for automated checks: mirror the persisted theme onto <body>
+    // before the first paint. The interactive toggle keeps using applyStateToUI().
+    const previewTheme = window.__YAAG_INITIAL_STATE__ && window.__YAAG_INITIAL_STATE__.darkMode;
+    if (typeof previewTheme === 'boolean') document.body.classList.toggle('dark-mode', previewTheme);
     const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
     let hasSavedTheme = false;
     try {

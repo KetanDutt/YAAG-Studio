@@ -50,3 +50,38 @@ Static project checks, Node syntax, date/event helpers, and contrast helper test
 - Wrapped mobile actions deliberately; the page preview now follows available width and zoom range is larger on narrow screens.
 - Added clear pressed/focus states and `prefers-reduced-motion` handling.
 - Preserved existing calendar calculations, matrix/grid modes, settings, palette choices, dark mode, import/export, and print flow.
+
+## Audit and redesign pass in 1.2.0 ("Print Studio")
+
+The 1.1.0 pass quieted the chrome. This pass gave the product a definite identity and fixed the correctness problems found while walking every control in a scripted DOM harness.
+
+### Pass-by-pass
+
+| Pass | What was wrong | What changed |
+|---|---|---|
+| 1 — Spacing & alignment | Panels were flush to the viewport edges, so every edge was a hard seam; the preview column had no relationship to the sidebar. | Workspace is a 12px floating grid: topbar, sidebar, and preview are three separate panels with shared insets and radii. Section heads use a two-part layout (title + numeral + chevron) that aligns on one baseline. |
+| 2 — Colour & surfaces | The palette was cool blue on blue-grey — generic SaaS, and the ambient background competed with the sheet. | Botanical green on warm neutral stock, ambient wash at ≤5% opacity, one filled control (Print) per screen, glass restricted to three chrome layers. |
+| 3 — Icons & controls | Header actions hid their labels at laptop widths with no replacement cue; the preview had no visible zoom affordance. | Icon + label buttons with a deliberate label collapse, a floating glass zoom toolbar with icon buttons, and a 40px minimum control height. |
+| 4 — Copy | Section numerals, helper text, and hints were inconsistent in tone. | Sentence case throughout, concrete helper text (for example the India-pack year warning and the print-scale tip), and one-line descriptions on each layout choice. |
+| 5 — Typography | Sizes were ad hoc (10px, 10.5px, 11.5px, 12px, 12.5px, 13px) with no shared ramp; numbers shifted width as they changed. | Six-step `--text-*` ramp, negative tracking on headings only, tabular numerals on all live values. |
+| 6 — Layout & IA | The sidebar was one long undifferentiated scroll; users had to hunt for the field they wanted. | Four collapsible numbered sections, in task order: conventions → layout/content → colour/print → personal dates. Reset moved out of the flow into the panel footer. |
+| 7 — Component details | Dialog appeared instantly; no dismissal by Escape; toasts carried no icon; reset button had no visible presence. | Dialog fade + 320ms rise, Escape and backdrop dismissal with focus restoration, icon toasts, footer reset action. |
+| 8 — Visuals & data | The preview sheet was the only "data" surface and it had no context about what it was showing. | Live paper + orientation readout in the toolbar, and the preview percentage derived from the actual fit scale. |
+| 9 — Motion | Resize re-rendered the whole year; panning was mouse-only. | Resize refits, panning uses pointer events with capture, and every animation is transform/opacity only under the shared duration/easing tokens. |
+
+### Bugs found and fixed during the audit
+
+1. `data-agenda` vs `data-layout="matrix"` mismatch — the yearly agenda layout rendered as a wall matrix and its CSS never applied.
+2. `renderTimer` used but never declared — every debounced input threw and skipped the re-render.
+3. Reset was screen-only — the previous settings came back on reload.
+4. Mobile sheet distortion — percentage width with millimetre height broke the page aspect ratio below 760px.
+5. Pan was bound to `mousemove` on `window` and did not support touch or pen.
+6. PNG export sized from the zoomed bounding box, so exports were soft at small zoom.
+7. Window resize triggered a full `render()` on every event.
+
+### Deliberately not changed
+
+- No webfonts, CDN assets, frameworks, or dependencies were introduced.
+- The printable sheet stays opaque with print-accurate millimetre dimensions.
+- All nine palette swatches remain, including Cobalt, because they describe printable content rather than the interface theme.
+- Print CSS, `@page` generation, import/export, Google Calendar flow, and all calendar math are untouched.

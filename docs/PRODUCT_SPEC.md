@@ -27,20 +27,33 @@ Let people create a one-page, wall-oriented year overview with visible dates, we
 - Invalid days at the end of short months remain empty. Week-start and month flow settings are hidden because they do not apply to this presentation.
 - Intended for larger landscape paper (A2 recommended minimum for practical handwriting); smaller sheets remain selectable but become dense.
 
+### Yearly agenda
+
+- The same 12 × 31 structure as the wall matrix, restyled as an open, lightly ruled agenda with letter-spaced month labels and no date-number emphasis.
+- Suited to handwriting a year of notes rather than reading dates at a glance.
+
 ## Functional requirements
 
 - Calendar year 1900–2100, bounded to a valid value.
 - Month/day calculations respect leap years and locale month/weekday display.
-- Paper options: A2, A3, A4, US Letter, Tabloid; auto, landscape, and portrait orientation.
+- Paper options: A0, A1, A2, A3, A4, B1, B2, ArchE, ArchD, Tabloid, Legal, and US Letter; auto, landscape, and portrait orientation. Auto picks the orientation that suits the chosen arrangement.
 - Theme, typography, paper tone, margin, line weight, writing-space and header/footer customization.
 - Optional recurring `MM-DD: label` events, max 50 valid dates, 3,000 characters, 40 characters per label, up to 3 printed labels per date.
 - Local browser settings persistence and portable JSON import/export.
-- Live page preview; print-only stylesheet and dynamic `@page` dimensions.
+- Live page preview at true physical size, fitted to the workspace: zoom in/out, Fit, and Reset view, with drag-to-pan (mouse, touch, pen) and keyboard equivalents.
+- Print-only stylesheet and dynamic `@page` dimensions; the on-screen sheet uses the same page box as print so the two cannot drift.
 - Manual dark mode for builder chrome; printable surface remains light and print-oriented.
+
+## Interface requirements
+
+- The settings panel is split into four collapsible sections in task order (calendar basics, layout & content, colour & print finish, personal dates) so a user can narrow the panel to the task in front of them.
+- Preview metadata (paper size, orientation, zoom percentage) is always visible while editing.
+- Settings changes apply live and are debounced for continuous inputs; discrete choices apply immediately.
+- Errors and advisories (invalid event lines, holiday-pack year mismatch, `file://` restrictions) are stated in words next to the control that caused them.
 
 ## Non-goals
 
-- Official holiday/observance data, religious calendar conversion, or holiday claims.
+- Officially sourced, verified, or network-updated holiday/observance data, religious calendar conversion, or holiday claims. The shipped packs are curated static lists with an explicit caveat.
 - Multi-year planning, event recurrence rules, data sync, collaboration, accounts, or server storage.
 - Automated PDF engine, print-shop imposition, or guaranteed printer color management.
 - Accessibility certification or guaranteed physical printer margins.

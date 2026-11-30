@@ -27,9 +27,31 @@
 - Event text is length-limited and parsed as bounded lines; impossible month/day combinations are ignored and reported.
 - Local storage, export downloads, and file import fail gracefully where browser permissions are restricted.
 
+## Render paths (layout variants)
+
+`paper.dataset.layout` selects the stylesheet branch and is one of `months`, `matrix`, or `agenda`:
+
+- `months` — the twelve mini-month panel path.
+- `matrix` — the annual wall matrix (12 rows × 31 date columns).
+- `agenda` — the same 12 × 31 grid structure as the matrix, styled as open ruled agenda cells with letter-spaced month labels. It shares the matrix renderer but its own CSS branch; keep the two in sync.
+
+## Preview transform and fitting
+
+The sheet is always laid out at its true physical size in millimetres (`--page-w` / `--page-h`). Screen fitting is purely visual: `fitScale` is computed from the stage's client size, and the sheet is transformed with `translate(panX, panY) scale(fitScale * zoom)`. Consequences:
+
+- A window resize only needs `updateFit()`, not a full re-render.
+- The percentage readout is `fitScale * zoom`, so 100% of the fit is the natural "see the whole page" state.
+- The printed output strips the transform entirely, so screen and paper cannot drift apart.
+- PNG export derives its pixel dimensions from the millimetre page size, not the transformed bounding box, so exports stay sharp at any zoom.
+
 ## Performance notes
 
-The entire year is a small bounded DOM (up to 504 date cells in the mini-month grid or 384 month/date cells in the annual matrix), rendered locally. There is no network or runtime dependency cost. Custom color input uses one render path, avoiding duplicate redraws.
+The entire year is a small bounded DOM (up to 504 date cells in the mini-month grid, or 372 date cells plus 12 month labels in the matrix/agenda grid), rendered locally. There is no network or runtime dependency cost.
+
+- Text, number, range, and colour inputs are debounced (60ms for range/colour, 140ms for text) through a single `scheduleRender()` timer; discrete controls (`select`, checkbox, radio, year, custom hex) render immediately on `change`.
+- Pointer panning writes only a `transform` and does not re-render.
+- Palette application is a single pass; custom colour input has one render path.
+- Backdrop blur is limited to three chrome surfaces, and continuous animation is avoided so compositing stays cheap on mobile.
 
 ## Trade-offs
 

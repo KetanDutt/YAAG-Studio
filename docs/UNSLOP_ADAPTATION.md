@@ -21,3 +21,24 @@ The implementation borrows only the broader idea of a distinct, translucent func
 
 Apple Human Interface Guidelines, Materials: https://developer.apple.com/design/human-interface-guidelines/materials
 Apple Human Interface Guidelines, Motion: https://developer.apple.com/design/human-interface-guidelines/motion
+
+## 1.2.0 pass — how each Unslop-style question was answered
+
+The source's stance is that a product should look like *itself*, not like a template. Rather than restyle everything, each screen element had to justify its decoration:
+
+| Question | Answer for YAAG Studio |
+|---|---|
+| What is the one thing worth looking at? | The year sheet — its rules, date grid, and handwritten space. Nothing else competes. |
+| What can be removed? | Competing gradient washes, a second accent hue, ad-hoc font sizes, redundant nested borders, and labels that repeated their own control. |
+| What makes it unmistakably this product? | A 12-cell calendar mark, millimetre-accurate paper on a warm desk surface, and the live "A2 · Landscape" readout that says you are looking at a real sheet. |
+| Where does glass belong? | Only where it signals "this floats above your document": topbar, settings panel, preview toolbar, dialog, toast. Never on the sheet, never on form fields, never on text. |
+| What should motion do? | Confirm a state change in under a third of a second. Collapse, rise, fade, settle. No idle animation anywhere. |
+| What should the interface never do? | Make the user wait to see their own calendar, hide a control's meaning behind an icon at small widths, or suggest the printed page looks different from the preview. |
+
+### Deliberate restraint decisions
+
+- One filled (primary) control on screen at a time. Secondary actions stay translucent; the destructive **Reset to defaults** action sits in the panel footer, separated from the build flow.
+- Three glass strengths, not a free-for-all. Adding a fourth material was rejected because it would blur the layering hierarchy.
+- The palette swatches keep all nine original colours including Cobalt. They describe the *printed artifact*, so trimming them to match the interface theme would remove user capability for purely stylistic reasons.
+- Richness is concentrated twice: the printed sheet itself and the annual date matrix (the signature content view). Every other surface stays quiet.
+- Dark mode is a re-lit room, not an inversion: warm ink-green canvas, sage accent, and unchanged print output.

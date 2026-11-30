@@ -19,7 +19,15 @@ Run `python3 scripts/check_project.py` from the project root. If Node.js is inst
 - [ ] Exercise palettes, custom hex/color picker, paper tones, line weights, date size, margin label, and all title/footer toggles.
 - [ ] Toggle dark mode; reload; verify it persists and the printed calendar surface remains light.
 - [ ] Export a setup, import it, and verify state. Try invalid/oversized JSON and confirm graceful handling.
-- [ ] Reset defaults and confirm it returns to the initial configuration.
+- [ ] Reset defaults and confirm it returns to the initial configuration, and that a reload keeps the reset state.
+- [ ] Select Yearly agenda; confirm month labels are shown once per row and cells are open/ruled rather than the wall-matrix grid.
+- [ ] Collapse and expand each sidebar section; confirm `aria-expanded` flips and the chevron rotates.
+- [ ] Type rapidly in the events box and drag a range slider; confirm the preview updates without console errors and without a full render per keystroke.
+- [ ] Use the zoom toolbar: zoom out/in, **Fit**, and **Reset view**; confirm the percentage readout and that Fit restores the whole-page view after a window resize.
+- [ ] Drag the preview to pan on mouse, touch, and pen; confirm the drag ends cleanly outside the stage.
+- [ ] Focus the preview stage and use arrows to pan, `+`/`-` to zoom, `0` to reset.
+- [ ] Trigger a success toast and an error toast; confirm the icon, wording, and colour all agree.
+- [ ] Open the Google Calendar dialog with the keyboard; confirm focus moves inside, Escape closes it, and focus returns to the trigger when closed.
 
 ## Browser and accessibility smoke checks
 
@@ -40,6 +48,18 @@ Run `python3 scripts/check_project.py` from the project root. If Node.js is inst
 - [ ] Confirm browser headers/footers are disabled and chosen paper is supported by the dialog/printer.
 - [ ] Print one physical sample; evaluate faint lines, custom accent, and actual non-printable margins.
 
+## DOM-level regression harness (optional)
+
+A quick way to exercise the real render paths without a browser: load `index.html` in jsdom, dispatch `change`/`input` events on the controls, and assert on the resulting DOM. Useful assertions that already catch real regressions:
+
+- `.month` count is 12 in every `months` layout, and 0 in `matrix`/`agenda`.
+- `#paper` `data-layout` equals `months`, `matrix`, or `agenda` — never a stale value.
+- `.matrix-day` count is 372 and `.matrix-month-label` count is 12.
+- `#previewMeta` reflects the current paper size and orientation.
+- `#packHint` warns when the India pack is shown for a non-2027 year.
+- No `jsdomError` entries are emitted (catches undeclared variables and thrown handlers).
+- Long-run checks: typing in `#events` must not throw, and "Reset to defaults" must persist to `localStorage`.
+
 ## Known test limitation
 
-This project has no automated browser or visual-regression harness. The repository check validates structure and JavaScript syntax, not rendered layout, screen-reader behavior, browser-specific print engines, or physical output. Complete manual checks before a public production release.
+This project has no automated browser or visual-regression harness in the repository (and no CI by policy — see `RELEASE.md`). The repository check validates structure and JavaScript syntax, not rendered layout, screen-reader behavior, browser-specific print engines, or physical output. Complete manual checks before a public production release.
