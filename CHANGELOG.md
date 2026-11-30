@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.1 — 2026-11-30
+
+Palette change only. No layout, behaviour, layout maths, or print output changed.
+
+### Design
+- Replaced the botanical green / warm-neutral interface with a **cool grey and steel-blue** palette: `#F2F4F6` canvas, `#E7EAEE` preview surface, `#1A2129` slate ink, and a single `#2B5C86` steel-blue accent.
+- Dark mode is now a deep slate-blue room (`#0D1117` canvas, `#182028` cards) lit by an ice-blue accent (`#84B8E4`).
+- Ambient wash, glass fills, dividers, hover tints, shadows, the primary button gradient, layout thumbnails, the favicon tile, and the brand mark's accent cell were all retuned to the cool palette.
+- Every text pair was re-verified: all 20 light/dark combinations clear WCAG AA 4.5:1 (lowest light 4.84:1, lowest dark 7.23:1).
+- The nine sheet palettes (Forest, Ocean, Clay, Lavender, Citrus, Rose, Mono, Slate, Cobalt) are **unchanged** — they describe printable content, not the interface theme, and the default remains Forest.
+
 ## 1.2.0 — 2026-11-30
 
 Interface redesign plus a round of correctness, performance, and accessibility fixes found while auditing the app end to end. No features were removed and no dependencies were added.

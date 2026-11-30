@@ -4,7 +4,7 @@
 
 A quiet print studio for a writable annual artifact. The calendar sheet — not the interface chrome — is the primary visual moment. Liquid Glass is interpreted as a light floating material for navigation, panel, and tool layers only; it is never applied to the paper surface or to date cells.
 
-Identity keywords: **botanical, editorial, precise, calm**. Warm neutral paper stock, ink-green type, a single forest accent, and one signature detail (the 12-cell calendar mark that also appears in the brand tile, the favicon, and the sheet's accent bar).
+Identity keywords: **technical, editorial, precise, calm**. Cool grey paper stock, slate ink, a single steel-blue accent, and one signature detail (the 12-cell calendar mark that also appears in the brand tile, the favicon, and the sheet's accent bar).
 
 ## Tokens (screen UI)
 
@@ -12,15 +12,15 @@ Implemented as CSS custom properties in `:root` and overridden in `body.dark-mod
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--ui-ink` | `#1C2420` | `#EEF2EE` | Primary copy |
-| `--ui-muted` | `#59645D` | `#A3AEA6` | Helper copy, metadata |
-| `--ui-line` | `rgba(28,36,32,.09)` | `rgba(255,255,255,.09)` | Dividers, control borders |
-| `--ui-paper` | `#F3F1EC` | `#0C120E` | App canvas |
-| `--ui-stage` | `#E9E6DE` | `#121A15` | Preview work surface |
-| `--ui-card` | `#FFFFFF` | `#16211A` | Opaque card fill |
-| `--brand` | `#2F5D46` | `#8FC7A3` | Primary action, focus, active state |
-| `--brand-dark` | `#26493A` | `#6FB28C` | Primary button gradient end |
-| `--focus` | `#2F5D46` | `#8FC7A3` | Focus ring |
+| `--ui-ink` | `#1A2129` | `#EAEEF3` | Primary copy |
+| `--ui-muted` | `#5A6570` | `#A2ADBA` | Helper copy, metadata |
+| `--ui-line` | `rgba(23,32,42,.09)` | `rgba(255,255,255,.09)` | Dividers, control borders |
+| `--ui-paper` | `#F2F4F6` | `#0D1117` | App canvas |
+| `--ui-stage` | `#E7EAEE` | `#141A21` | Preview work surface |
+| `--ui-card` | `#FFFFFF` | `#182028` | Opaque card fill |
+| `--brand` | `#2B5C86` | `#84B8E4` | Primary action, focus, active state |
+| `--brand-dark` | `#234C71` | `#62A0D6` | Primary button gradient end |
+| `--focus` | `#2B5C86` | `#84B8E4` | Focus ring |
 | `--ui-success` | `#2B7449` | `#7FD3A2` | Success feedback |
 | `--ui-warning` | `#8A6428` | `#DDB775` | Caution feedback |
 | `--ui-error` | `#A13638` | `#E49393` | Invalid input, error toast |
@@ -55,7 +55,7 @@ Rule: opaque paper, translucent chrome. Text is never placed on a translucent su
 | 5 — dialog | `50` | `--glass-floating` + `--shadow` |
 | 6 — toast | `60` | `--glass-floating` + `--shadow` |
 
-Shadows are warm-tinted and soft (`--shadow`, `--shadow-float`); no element carries a black, high-contrast, or multi-layer dramatic shadow.
+Shadows are cool-tinted and soft (`--shadow`, `--shadow-float`, based on `rgba(23,32,42,…)`); no element carries a black, high-contrast, or multi-layer dramatic shadow.
 
 ## Type scale
 
@@ -81,7 +81,7 @@ UI rhythm: 4, 8, 12, 16, 24, 32px (`--space-2` … `--space-8`). Radii: controls
 - **Content layer:** opaque, paper-like, fully readable. No backdrop blur on the printable page or calendar cells.
 - **Primary chrome:** glass topbar, glass settings panel, glass preview surface, each with a 1px edge and a soft ambient shadow.
 - **Secondary surfaces:** controls keep near-opaque fills so focus rings and text contrast stay predictable.
-- **Background:** two extremely low-opacity radial fields (a green and a warm tan) at ≤5% opacity. No blobs, no visible gradients, no continuous animation.
+- **Background:** two extremely low-opacity radial fields (steel blue and cool slate) at ≤5% opacity. No blobs, no visible gradients, no continuous animation.
 
 ## Motion
 

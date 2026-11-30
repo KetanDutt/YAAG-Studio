@@ -32,7 +32,7 @@ For easier sharing, the print preview also works when the single HTML file is op
 
 ## Design direction
 
-YAAG Studio is styled as a quiet print studio with a restrained Liquid Glass material system: warm neutral work surface, ink-like type, botanical green accents, and a calendar-grid brand mark. Translucent blur and soft edge highlights are applied to the topbar, sidebar, floating preview toolbar, and toast notifications, while the paper preview and date cells stay opaque and print-faithful. Builder sections collapse so the panel can be narrowed to one task, dialogs rise into place, and toasts appear as small floating glass cards. The builder supports dark mode, a live zoom readout, compact responsive controls, visible keyboard focus, and reduced-motion preferences. See `docs/UI_AUDIT.md`, `docs/DESIGN_SYSTEM.md`, and `docs/UNSLOP_ADAPTATION.md` for the audit, tokens, and attribution.
+YAAG Studio is styled as a quiet print studio with a restrained Liquid Glass material system: cool grey work surface, slate ink type, a single steel-blue accent, and a calendar-grid brand mark. Translucent blur and soft edge highlights are applied to the topbar, sidebar, floating preview toolbar, and toast notifications, while the paper preview and date cells stay opaque and print-faithful. Builder sections collapse so the panel can be narrowed to one task, dialogs rise into place, and toasts appear as small floating glass cards. The builder supports dark mode, a live zoom readout, compact responsive controls, visible keyboard focus, and reduced-motion preferences. See `docs/UI_AUDIT.md`, `docs/DESIGN_SYSTEM.md`, and `docs/UNSLOP_ADAPTATION.md` for the audit, tokens, and attribution.
 
 ## Customization
 

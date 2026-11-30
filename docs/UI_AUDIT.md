@@ -28,7 +28,7 @@
 
 - **Product:** an offline planner builder for turning a whole year into a writable wall artifact.
 - **Character:** editorial, composed, quietly tactile.
-- **World:** a printmaker's desk—warm stock, graphite/ink, precise rules, one botanical green.
+- **World:** a printmaker's desk—cool grey stock, slate ink, precise rules, one steel blue.
 - **Moments:** the actual year sheet is the rich focal surface; the annual date matrix is the signature content view.
 - **Signature:** a small 12-cell calendar mark in the brand and a restrained floating glass toolbar over the studio canvas.
 
@@ -60,7 +60,7 @@ The 1.1.0 pass quieted the chrome. This pass gave the product a definite identit
 | Pass | What was wrong | What changed |
 |---|---|---|
 | 1 — Spacing & alignment | Panels were flush to the viewport edges, so every edge was a hard seam; the preview column had no relationship to the sidebar. | Workspace is a 12px floating grid: topbar, sidebar, and preview are three separate panels with shared insets and radii. Section heads use a two-part layout (title + numeral + chevron) that aligns on one baseline. |
-| 2 — Colour & surfaces | The palette was cool blue on blue-grey — generic SaaS, and the ambient background competed with the sheet. | Botanical green on warm neutral stock, ambient wash at ≤5% opacity, one filled control (Print) per screen, glass restricted to three chrome layers. |
+| 2 — Colour & surfaces | The palette was a generic blue on blue-grey, and the ambient background competed with the sheet. | Cool grey stock with a single steel-blue accent, ambient wash at ≤5% opacity, one filled control (Print) per screen, glass restricted to three chrome layers. |
 | 3 — Icons & controls | Header actions hid their labels at laptop widths with no replacement cue; the preview had no visible zoom affordance. | Icon + label buttons with a deliberate label collapse, a floating glass zoom toolbar with icon buttons, and a 40px minimum control height. |
 | 4 — Copy | Section numerals, helper text, and hints were inconsistent in tone. | Sentence case throughout, concrete helper text (for example the India-pack year warning and the print-scale tip), and one-line descriptions on each layout choice. |
 | 5 — Typography | Sizes were ad hoc (10px, 10.5px, 11.5px, 12px, 12.5px, 13px) with no shared ramp; numbers shifted width as they changed. | Six-step `--text-*` ramp, negative tracking on headings only, tabular numerals on all live values. |
